@@ -32,6 +32,10 @@
       <header class="header">
         <div class="header-left">
           <span class="logo">🌙 梦境碎片</span>
+          <nav class="nav-tabs">
+            <button class="nav-tab" :class="{ active: currentPage === 'home' }" @click="currentPage = 'home'">首页</button>
+            <button class="nav-tab" :class="{ active: currentPage === 'clues' }" @click="switchToClues">🔍 线索追踪</button>
+          </nav>
         </div>
         <div class="header-right">
           <button class="btn-icon" @click="toggleWhiteNoise" :class="{ active: isPlaying }">
@@ -42,7 +46,7 @@
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" v-if="currentPage === 'home'">
         <div class="stats-header">
           <h2 class="section-title">📊 月度统计</h2>
           <div class="stats-selector">
@@ -114,7 +118,7 @@
         </div>
 
         <div class="card">
-          <h2>📚 梦境列表</h2>
+          <h2>📚 梦境列表 <span class="clue-hint">选中文字后可标记为线索</span></h2>
           <div v-if="dreams.length === 0" class="empty-dream">还没有记录梦境</div>
           <div v-else class="dream-list">
             <div v-for="dream in dreams" :key="dream.id" class="dream-item">
@@ -124,11 +128,90 @@
                   <span v-for="n in 5" :key="n" class="star">{{ n <= dream.lucidity ? '★' : '☆' }}</span>
                 </span>
               </div>
-              <div class="dream-text">{{ dream.content }}</div>
+              <div class="dream-text" @mouseup="onDreamTextSelect(dream, $event)">{{ dream.content }}</div>
+              <div v-if="dreamClues(dream.id).length > 0" class="dream-clue-tags">
+                <span v-for="clue in dreamClues(dream.id)" :key="clue.id" class="clue-tag" :class="'clue-tag-' + clue.status">
+                  🔍 {{ clue.text.length > 15 ? clue.text.substring(0, 15) + '...' : clue.text }}
+                  <span class="clue-tag-status">{{ clue.status }}</span>
+                </span>
+              </div>
             </div>
           </div>
         </div>
       </main>
+
+      <main class="content" v-if="currentPage === 'clues'">
+        <div class="stats-header">
+          <h2 class="section-title">🔍 线索追踪</h2>
+          <div class="clues-filter">
+            <select v-model="clueFilter" @change="fetchClues">
+              <option value="">全部状态</option>
+              <option value="待发展">待发展</option>
+              <option value="已写入作品">已写入作品</option>
+              <option value="暂时搁置">暂时搁置</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="clues-stats">
+          <div class="clue-stat-card">
+            <div class="clue-stat-number">{{ clues.length }}</div>
+            <div class="clue-stat-label">全部线索</div>
+          </div>
+          <div class="clue-stat-card clue-stat-pending">
+            <div class="clue-stat-number">{{ clues.filter(c => c.status === '待发展').length }}</div>
+            <div class="clue-stat-label">待发展</div>
+          </div>
+          <div class="clue-stat-card clue-stat-written">
+            <div class="clue-stat-number">{{ clues.filter(c => c.status === '已写入作品').length }}</div>
+            <div class="clue-stat-label">已写入作品</div>
+          </div>
+          <div class="clue-stat-card clue-stat-shelved">
+            <div class="clue-stat-number">{{ clues.filter(c => c.status === '暂时搁置').length }}</div>
+            <div class="clue-stat-label">暂时搁置</div>
+          </div>
+        </div>
+
+        <div v-if="clues.length === 0" class="empty-dream">
+          还没有标记任何线索，回到首页选中梦境文字即可标记
+        </div>
+        <div v-else class="clues-list">
+          <div v-for="clue in filteredClues" :key="clue.id" class="clue-card" :class="'clue-card-' + clue.status">
+            <div class="clue-card-header">
+              <span class="clue-status-badge" :class="'badge-' + clue.status">{{ clue.status }}</span>
+              <span class="clue-date">来自梦境 {{ clue.dreamDate }}</span>
+            </div>
+            <div class="clue-text">{{ clue.text }}</div>
+            <div class="clue-card-actions">
+              <select class="clue-status-select" :value="clue.status" @change="updateClueStatus(clue.id, $event.target.value)">
+                <option value="待发展">待发展</option>
+                <option value="已写入作品">已写入作品</option>
+                <option value="暂时搁置">暂时搁置</option>
+              </select>
+              <button class="btn-clue-delete" @click="deleteClue(clue.id)">删除</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <div v-if="showClueModal" class="modal-overlay" @click.self="showClueModal = false">
+        <div class="modal-box">
+          <h3 class="modal-title">标记为线索</h3>
+          <div class="modal-selected-text">"{{ selectedClueText }}"</div>
+          <div class="form-group">
+            <label>线索状态</label>
+            <select v-model="newClueStatus">
+              <option value="待发展">待发展</option>
+              <option value="已写入作品">已写入作品</option>
+              <option value="暂时搁置">暂时搁置</option>
+            </select>
+          </div>
+          <div class="modal-btns">
+            <button class="btn-outline" @click="showClueModal = false">取消</button>
+            <button class="btn-primary" @click="confirmAddClue">确认标记</button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 

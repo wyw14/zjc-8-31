@@ -1,6 +1,6 @@
 const { createApp, ref, onMounted, computed } = Vue;
 
-const API_BASE = 'http://localhost:3001/api';
+const API_BASE = 'http://localhost:3901/api';
 
 createApp({
   setup() {
@@ -38,6 +38,23 @@ createApp({
     let audioContext = null;
     let noiseNode = null;
     let gainNode = null;
+
+    const currentPage = ref('home');
+    const clues = ref([]);
+    const clueFilter = ref('');
+    const showClueModal = ref(false);
+    const selectedClueText = ref('');
+    const newClueStatus = ref('待发展');
+    let selectedDreamForClue = null;
+
+    const filteredClues = computed(() => {
+      if (!clueFilter.value) return clues.value;
+      return clues.value.filter(c => c.status === clueFilter.value);
+    });
+
+    function dreamClues(dreamId) {
+      return clues.value.filter(c => c.dreamId === dreamId);
+    }
 
     function getToken() {
       return localStorage.getItem('dream_token');
@@ -125,6 +142,8 @@ createApp({
       user.value = null;
       dreams.value = [];
       randomDream.value = null;
+      clues.value = [];
+      currentPage.value = 'home';
     }
 
     async function fetchDreams() {
@@ -188,9 +207,84 @@ createApp({
       }
     }
 
+    async function fetchClues() {
+      try {
+        const query = clueFilter.value ? `?status=${clueFilter.value}` : '';
+        const data = await apiRequest(`/clues${query}`);
+        clues.value = data;
+      } catch (e) {
+        console.error('获取线索失败', e);
+      }
+    }
+
+    function onDreamTextSelect(dream, event) {
+      const selection = window.getSelection();
+      const text = selection.toString().trim();
+      if (text.length > 0) {
+        selectedClueText.value = text;
+        selectedDreamForClue = dream;
+        newClueStatus.value = '待发展';
+        showClueModal.value = true;
+      }
+    }
+
+    async function confirmAddClue() {
+      if (!selectedDreamForClue || !selectedClueText.value.trim()) return;
+
+      try {
+        await apiRequest('/clues', {
+          method: 'POST',
+          body: JSON.stringify({
+            text: selectedClueText.value.trim(),
+            dreamId: selectedDreamForClue.id,
+            dreamDate: selectedDreamForClue.date,
+            status: newClueStatus.value
+          })
+        });
+
+        showClueModal.value = false;
+        selectedClueText.value = '';
+        selectedDreamForClue = null;
+        window.getSelection().removeAllRanges();
+        fetchClues();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function updateClueStatus(clueId, status) {
+      try {
+        await apiRequest(`/clues/${clueId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ status })
+        });
+        fetchClues();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function deleteClue(clueId) {
+      if (!confirm('确定删除此线索？')) return;
+      try {
+        await apiRequest(`/clues/${clueId}`, {
+          method: 'DELETE'
+        });
+        fetchClues();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    function switchToClues() {
+      currentPage.value = 'clues';
+      fetchClues();
+    }
+
     function loadData() {
       fetchDreams();
       fetchMonthlyStats();
+      fetchClues();
     }
 
     function createWhiteNoise() {
@@ -276,7 +370,21 @@ createApp({
       selectedYear,
       selectedMonth,
       yearOptions,
-      onMonthChange
+      onMonthChange,
+      currentPage,
+      switchToClues,
+      clues,
+      clueFilter,
+      filteredClues,
+      dreamClues,
+      fetchClues,
+      showClueModal,
+      selectedClueText,
+      newClueStatus,
+      onDreamTextSelect,
+      confirmAddClue,
+      updateClueStatus,
+      deleteClue
     };
   }
 }).mount('#app');

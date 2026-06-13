@@ -417,4 +417,378 @@ body {
   .username {
     display: none;
   }
+
+  .clues-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .nav-tabs {
+    margin-left: 15px;
+  }
+}
+
+.nav-tabs {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 20px;
+}
+
+.nav-tab {
+  padding: 6px 16px;
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 14px;
+}
+
+.nav-tab:hover {
+  background: rgba(255, 255, 255, 0.05);
+  color: #e2e8f0;
+}
+
+.nav-tab.active {
+  background: rgba(167, 139, 250, 0.15);
+  border-color: #a78bfa;
+  color: #a78bfa;
+}
+
+.clue-hint {
+  font-size: 12px;
+  color: #64748b;
+  font-weight: 400;
+  margin-left: 8px;
+}
+
+.dream-text {
+  color: #cbd5e1;
+  line-height: 1.6;
+  font-size: 14px;
+  cursor: text;
+  user-select: text;
+}
+
+.dream-clue-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.clue-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: #cbd5e1;
+  background: rgba(167, 139, 250, 0.1);
+  border: 1px solid rgba(167, 139, 250, 0.2);
+}
+
+.clue-tag-status {
+  font-size: 11px;
+  opacity: 0.7;
+}
+
+.clue-tag-待发展 {
+  background: rgba(251, 191, 36, 0.1);
+  border-color: rgba(251, 191, 36, 0.3);
+}
+
+.clue-tag-已写入作品 {
+  background: rgba(52, 211, 153, 0.1);
+  border-color: rgba(52, 211, 153, 0.3);
+}
+
+.clue-tag-暂时搁置 {
+  background: rgba(148, 163, 184, 0.1);
+  border-color: rgba(148, 163, 184, 0.3);
+}
+
+.clues-filter select {
+  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  color: #e2e8f0;
+  font-size: 14px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.clues-filter select:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.clues-filter select:focus {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+}
+
+.clues-filter select option {
+  background: #1a1a2e;
+  color: #e2e8f0;
+}
+
+.clues-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.clue-stat-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.clue-stat-number {
+  font-size: 30px;
+  font-weight: 700;
+  background: linear-gradient(90deg, #a78bfa, #f472b6);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 4px;
+}
+
+.clue-stat-label {
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+.clue-stat-pending .clue-stat-number {
+  background: linear-gradient(90deg, #fbbf24, #f59e0b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.clue-stat-written .clue-stat-number {
+  background: linear-gradient(90deg, #34d399, #10b981);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.clue-stat-shelved .clue-stat-number {
+  background: linear-gradient(90deg, #94a3b8, #64748b);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.clues-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.clue-card {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+  border-radius: 14px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  border-left: 4px solid #a78bfa;
+  transition: all 0.3s;
+}
+
+.clue-card:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.clue-card-待发展 {
+  border-left-color: #fbbf24;
+}
+
+.clue-card-已写入作品 {
+  border-left-color: #34d399;
+}
+
+.clue-card-暂时搁置 {
+  border-left-color: #94a3b8;
+}
+
+.clue-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.clue-status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.badge-待发展 {
+  background: rgba(251, 191, 36, 0.15);
+  color: #fbbf24;
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.badge-已写入作品 {
+  background: rgba(52, 211, 153, 0.15);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.badge-暂时搁置 {
+  background: rgba(148, 163, 184, 0.15);
+  color: #94a3b8;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+}
+
+.clue-date {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.clue-text {
+  color: #e2e8f0;
+  font-size: 15px;
+  line-height: 1.7;
+  margin-bottom: 15px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 8px;
+  font-style: italic;
+}
+
+.clue-card-actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.clue-status-select {
+  padding: 6px 12px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 6px;
+  color: #e2e8f0;
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.3s;
+}
+
+.clue-status-select:hover {
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.clue-status-select option {
+  background: #1a1a2e;
+  color: #e2e8f0;
+}
+
+.btn-clue-delete {
+  padding: 6px 14px;
+  background: rgba(248, 113, 113, 0.1);
+  border: 1px solid rgba(248, 113, 113, 0.2);
+  border-radius: 6px;
+  color: #f87171;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-clue-delete:hover {
+  background: rgba(248, 113, 113, 0.2);
+  border-color: rgba(248, 113, 113, 0.4);
+}
+
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal-box {
+  background: #1e293b;
+  border-radius: 16px;
+  padding: 30px;
+  width: 90%;
+  max-width: 450px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+}
+
+.modal-title {
+  font-size: 20px;
+  color: #e2e8f0;
+  margin-bottom: 20px;
+}
+
+.modal-selected-text {
+  background: rgba(167, 139, 250, 0.1);
+  border-left: 4px solid #a78bfa;
+  border-radius: 8px;
+  padding: 14px 16px;
+  color: #cbd5e1;
+  font-size: 14px;
+  line-height: 1.6;
+  font-style: italic;
+  margin-bottom: 20px;
+}
+
+.modal-box .form-group select {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
+  color: #e0e0e0;
+  font-size: 14px;
+  outline: none;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.modal-box .form-group select:focus {
+  border-color: #a78bfa;
+  box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.2);
+}
+
+.modal-box .form-group select option {
+  background: #1e293b;
+  color: #e0e0e0;
+}
+
+.modal-btns {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.modal-btns .btn-outline {
+  flex: 1;
+  text-align: center;
+}
+
+.modal-btns .btn-primary {
+  flex: 2;
 }

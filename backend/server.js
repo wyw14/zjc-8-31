@@ -6,12 +6,13 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
 const app = express();
-const PORT = 3001;
+const PORT = 3901;
 const JWT_SECRET = 'dream-secret-key-2024';
 
 const DATA_DIR = path.join(__dirname, 'data');
 const DREAMS_FILE = path.join(DATA_DIR, 'dreams.json');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
+const CLUES_FILE = path.join(DATA_DIR, 'clues.json');
 
 app.use(cors());
 app.use(express.json());
@@ -192,6 +193,68 @@ app.get('/api/stats/monthly', authenticateToken, (req, res) => {
     count,
     avgLucidity: parseFloat(avgLucidity)
   });
+});
+
+app.get('/api/clues', authenticateToken, (req, res) => {
+  const { status } = req.query;
+  let clues = readJSON(CLUES_FILE).filter(c => c.userId === req.user.id);
+  if (status) {
+    clues = clues.filter(c => c.status === status);
+  }
+  clues.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+  res.json(clues);
+});
+
+app.post('/api/clues', authenticateToken, (req, res) => {
+  const { text, dreamId, dreamDate, status } = req.body;
+  if (!text || !dreamId) {
+    return res.status(400).json({ error: '线索内容和关联梦境必填' });
+  }
+
+  const clues = readJSON(CLUES_FILE);
+  const newClue = {
+    id: clues.length > 0 ? Math.max(...clues.map(c => c.id)) + 1 : 1,
+    userId: req.user.id,
+    dreamId,
+    dreamDate: dreamDate || '',
+    text,
+    status: status || '待发展',
+    createdAt: new Date().toISOString()
+  };
+
+  clues.push(newClue);
+  writeJSON(CLUES_FILE, clues);
+  res.status(201).json(newClue);
+});
+
+app.put('/api/clues/:id', authenticateToken, (req, res) => {
+  const clueId = parseInt(req.params.id);
+  const { text, status } = req.body;
+
+  const clues = readJSON(CLUES_FILE);
+  const index = clues.findIndex(c => c.id === clueId && c.userId === req.user.id);
+  if (index === -1) {
+    return res.status(404).json({ error: '线索不存在' });
+  }
+
+  if (text !== undefined) clues[index].text = text;
+  if (status !== undefined) clues[index].status = status;
+
+  writeJSON(CLUES_FILE, clues);
+  res.json(clues[index]);
+});
+
+app.delete('/api/clues/:id', authenticateToken, (req, res) => {
+  const clueId = parseInt(req.params.id);
+  const clues = readJSON(CLUES_FILE);
+  const index = clues.findIndex(c => c.id === clueId && c.userId === req.user.id);
+  if (index === -1) {
+    return res.status(404).json({ error: '线索不存在' });
+  }
+
+  const removed = clues.splice(index, 1)[0];
+  writeJSON(CLUES_FILE, clues);
+  res.json({ message: '已删除', id: removed.id });
 });
 
 app.listen(PORT, () => {
