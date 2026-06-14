@@ -209,8 +209,7 @@ createApp({
 
     async function fetchClues() {
       try {
-        const query = clueFilter.value ? `?status=${clueFilter.value}` : '';
-        const data = await apiRequest(`/clues${query}`);
+        const data = await apiRequest('/clues');
         clues.value = data;
       } catch (e) {
         console.error('获取线索失败', e);

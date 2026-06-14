@@ -14,6 +14,8 @@ const DREAMS_FILE = path.join(DATA_DIR, 'dreams.json');
 const USERS_FILE = path.join(DATA_DIR, 'users.json');
 const CLUES_FILE = path.join(DATA_DIR, 'clues.json');
 
+const VALID_STATUSES = ['待发展', '已写入作品', '暂时搁置'];
+
 app.use(cors());
 app.use(express.json());
 
@@ -196,11 +198,7 @@ app.get('/api/stats/monthly', authenticateToken, (req, res) => {
 });
 
 app.get('/api/clues', authenticateToken, (req, res) => {
-  const { status } = req.query;
-  let clues = readJSON(CLUES_FILE).filter(c => c.userId === req.user.id);
-  if (status) {
-    clues = clues.filter(c => c.status === status);
-  }
+  const clues = readJSON(CLUES_FILE).filter(c => c.userId === req.user.id);
   clues.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   res.json(clues);
 });
@@ -211,14 +209,29 @@ app.post('/api/clues', authenticateToken, (req, res) => {
     return res.status(400).json({ error: '线索内容和关联梦境必填' });
   }
 
+  const clueStatus = status || '待发展';
+  if (!VALID_STATUSES.includes(clueStatus)) {
+    return res.status(400).json({ error: `状态不合法，允许值: ${VALID_STATUSES.join('、')}` });
+  }
+
+  const dreams = readJSON(DREAMS_FILE);
+  const dream = dreams.find(d => d.id === dreamId && d.userId === req.user.id);
+  if (!dream) {
+    return res.status(400).json({ error: '关联梦境不存在或不属于当前用户' });
+  }
+
+  if (!dream.content.includes(text)) {
+    return res.status(400).json({ error: '线索文本必须来自关联梦境的原文' });
+  }
+
   const clues = readJSON(CLUES_FILE);
   const newClue = {
     id: clues.length > 0 ? Math.max(...clues.map(c => c.id)) + 1 : 1,
     userId: req.user.id,
     dreamId,
-    dreamDate: dreamDate || '',
+    dreamDate: dreamDate || dream.date,
     text,
-    status: status || '待发展',
+    status: clueStatus,
     createdAt: new Date().toISOString()
   };
 
@@ -230,6 +243,10 @@ app.post('/api/clues', authenticateToken, (req, res) => {
 app.put('/api/clues/:id', authenticateToken, (req, res) => {
   const clueId = parseInt(req.params.id);
   const { text, status } = req.body;
+
+  if (status !== undefined && !VALID_STATUSES.includes(status)) {
+    return res.status(400).json({ error: `状态不合法，允许值: ${VALID_STATUSES.join('、')}` });
+  }
 
   const clues = readJSON(CLUES_FILE);
   const index = clues.findIndex(c => c.id === clueId && c.userId === req.user.id);
